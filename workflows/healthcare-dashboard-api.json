@@ -1,0 +1,93 @@
+{
+  "name": "Healthcare Admin Dashboard API",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "healthcare-inquiries",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cb19ec84-7607-4a83-8a33-5112904ef1dc",
+      "name": "Receive Dashboard Request",
+      "webhookId": "d161d6c6-99f3-4ae8-9172-c46b8a6b1912"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Q6dcNxIRsxnU2ZfY",
+          "mode": "list",
+          "cachedResultName": "healthcare_inquires",
+          "cachedResultUrl": "/projects/IoHgDZfyn4YiqjuL/datatables/Q6dcNxIRsxnU2ZfY"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5c687fa3-5b18-4f71-a4dd-d599162a6e21",
+      "name": "Retrieve All Inquiries"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        432,
+        0
+      ],
+      "id": "18857866-1a08-4b5c-aac3-457d3df78c2d",
+      "name": "Return Inquiry Records"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Dashboard Request": {
+      "main": [
+        [
+          {
+            "node": "Retrieve All Inquiries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve All Inquiries": {
+      "main": [
+        [
+          {
+            "node": "Return Inquiry Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "76abcb48-f0b7-4efb-a72b-b9d7a5c05095",
+  "meta": {
+    "instanceId": "b029458351875753c02b5190e218b327877730caf8e92e60502b0e51d82eec71"
+  },
+  "nodeGroups": [],
+  "id": "QnXNi8WvQTNSuPHg",
+  "tags": []
+}

@@ -1,0 +1,659 @@
+{
+  "name": "AI-Powered Healthcare Inquiry Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "healthcare-inquiry",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "32158b1e-5f16-449f-baed-58a42a4cb70a",
+      "name": "Receive Patient Inquiry",
+      "webhookId": "4cb11d9a-d2c5-473e-95b0-1fff03a242e8"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9eb5aafa-28ee-4da7-8606-2886a405f663",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "87c3476a-9d22-4a6c-8eae-c87d13b7e584",
+              "name": "inquiry",
+              "value": "={{ $json.body.inquiry }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "cc2331c9-928c-41eb-81f6-ea89eb5dabfd",
+      "name": "Extract Patient Details"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a healthcare inquiry classification assistant.\n\nClassify the following inquiry into one category:\n\n- Appointment Booking\n- Billing\n- General Information\n- Medical Inquiry\n- Other\n\nPatient inquiry: {{ $json.inquiry }}\n\nReturn only the category name.\nDo not provide medical advice or diagnoses.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "eada628c-5a3f-4609-873d-fb5bea67dafe",
+      "name": "AI Inquiry Classification"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        208
+      ],
+      "id": "2f383e49-cf05-46a6-bed5-4c08d7a8c707",
+      "name": "Gemini AI Model"
+          },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.text.trim() }}",
+                    "rightValue": "Appointment Booking",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8beafec5-0e03-486e-bf82-8bb02a0dc6fa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Appointment Booking"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e25013fe-c125-482f-a174-c25744fd7dba",
+                    "leftValue": "={{ $json.text.trim() }}",
+                    "rightValue": "Billing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Billing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "ace8a571-1cbe-4676-b785-c25596855785",
+                    "leftValue": "={{ $json.text.trim() }}",
+                    "rightValue": "General Information",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "General Information"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "d30227b5-9947-479b-9304-ffdd8fbdcef6",
+                    "leftValue": "={{ $json.text.trim() }}",
+                    "rightValue": "Medical Inquiry",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Medical Inquiry"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7b071779-2ecd-4384-b07d-74344fae6516",
+                    "leftValue": "={{ $json.text.trim() }}",
+                    "rightValue": "Other",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Other"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        800,
+        0
+      ],
+      "id": "b172f83b-cb9a-4e41-8ae1-de8e1aab7e66",
+      "name": "Route Inquiry by Category"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "37d7e855-6a59-444e-b512-67b811c5dc0e",
+              "name": "category",
+              "value": "Appointment Booking",
+              "type": "string"
+            },
+            {
+              "id": "7e4f7d22-27d4-486b-9cb5-8d6e6f0cb179",
+              "name": "status",
+              "value": "received",
+              "type": "string"
+            },
+            {
+              "id": "00d80eb6-5b5f-4d20-8cfc-1c62963c1946",
+              "name": "response",
+              "value": "Thank you for your appointment inquiry. Your request has been received. Our scheduling team will contact you to assist with booking your appointment.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        -224
+      ],
+      "id": "4ada7560-0054-4b3d-bba0-525e601fd02a",
+      "name": "Appointment Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9b74b0b9-74d3-496c-bcb4-c0ed9971922f",
+              "name": "category",
+              "value": "Billing",
+              "type": "string"
+            },
+            {
+              "id": "b02758e7-3bfa-46f3-b915-a79efbc34e3f",
+              "name": "status",
+              "value": "received",
+              "type": "string"
+            },
+            {
+              "id": "ac3e8544-9c2a-4a52-a20c-c1ebb2859d76",
+              "name": "response",
+              "value": "Thank you for your billing inquiry. Your request has been received and will be reviewed by our billing team.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1072,
+        -96
+      ],
+      "id": "521b4fc9-dcb3-4c53-abd2-192dd30268a5",
+      "name": "Billing Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f3e4c481-9228-48f3-abca-6447ab451f23",
+              "name": "category",
+              "value": "General Information",
+              "type": "string"
+            },
+            {
+              "id": "db5adedf-4cc6-4432-83ca-aa2520061ef1",
+              "name": "status",
+              "value": "received",
+              "type": "string"
+            },
+            {
+              "id": "40a49564-3553-4599-a665-e0a39c6db17e",
+              "name": "response",
+              "value": "Thank you for contacting us. Your inquiry has been received. Our support team will assist you with the requested information.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        48
+      ],
+      "id": "76178f40-a380-4612-9792-aca76edbe335",
+      "name": "General Information Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "960f5264-5923-4907-bc9b-a8c4da5c9335",
+              "name": "category",
+              "value": "Medical Inquiry",
+              "type": "string"
+            },
+            {
+              "id": "27cbea91-154a-48ed-9332-25de67ef00a5",
+              "name": "status",
+              "value": "received",
+              "type": "string"
+            },
+            {
+              "id": "b3607a35-fa53-4e70-b491-bfbde4254b7a",
+              "name": "response",
+              "value": "Your inquiry has been received. Please consult a qualified healthcare professional for medical advice, diagnosis or treatment. If you are experiencing a medical emergency, call 911 immediately. ",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        240
+      ],
+      "id": "6c2ad204-6d90-4fee-9087-e60583be288e",
+      "name": "Medical Inquiry Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3f9c20d1-bbf9-4938-a488-bc7c30da37ba",
+              "name": "category",
+              "value": "Other",
+              "type": "string"
+            },
+            {
+              "id": "e80baa22-7229-41a8-be1e-2288eba539a6",
+              "name": "status",
+              "value": "received",
+              "type": "string"
+            },
+            {
+              "id": "27b1440d-0ebe-4c2c-8715-8173c09ca203",
+              "name": "response",
+              "value": "Thank you for reaching out. Your inquiry has been received and will be reviewed by our support team for further assistance. ",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        448
+      ],
+      "id": "a582745f-2ce7-4a97-ba47-596aaf159d3d",
+      "name": "Other Inquiry Response"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Q6dcNxIRsxnU2ZfY",
+          "mode": "list",
+          "cachedResultName": "healthcare_inquires",
+          "cachedResultUrl": "/projects/IoHgDZfyn4YiqjuL/datatables/Q6dcNxIRsxnU2ZfY"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "patient_name": "={{ $('Extract Patient Details').first().json.name }}",
+            "inquiry": "={{ $('Extract Patient Details').first().json.inquiry }}",
+            "category": "={{ $json.category }}",
+            "status": "={{ $json.status }}",
+            "response": "={{ $json.response }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "patient_name",
+              "displayName": "patient_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "inquiry",
+              "displayName": "inquiry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "response",
+              "displayName": "response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        32
+      ],
+      "id": "e16487ea-016e-4dd4-a862-31b1c121ef7c",
+      "name": "Save Inquiry to Database"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1632,
+        48
+      ],
+      "id": "0a8fe888-8d11-4589-b715-ffc9e081f72b",
+      "name": "Return Inquiry Response"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Patient Inquiry": {
+      "main": [
+        [
+          {
+            "node": "Extract Patient Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Patient Details": {
+      "main": [
+        [
+          {
+            "node": "AI Inquiry Classification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Inquiry Classification": {
+      "main": [
+        [
+          {
+            "node": "Route Inquiry by Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini AI Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Inquiry Classification",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Inquiry by Category": {
+      "main": [
+        [
+          {
+            "node": "Appointment Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Billing Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "General Information Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Medical Inquiry Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Other Inquiry Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appointment Response": {
+      "main": [
+        [
+          {
+            "node": "Save Inquiry to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Billing Response": {
+      "main": [
+        [
+          {
+            "node": "Save Inquiry to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "General Information Response": {
+      "main": [
+        [
+          {
+            "node": "Save Inquiry to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Medical Inquiry Response": {
+      "main": [
+        [
+          {
+            "node": "Save Inquiry to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Other Inquiry Response": {
+      "main": [
+        [
+          {
+            "node": "Save Inquiry to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Inquiry to Database": {
+      "main": [
+        [
+          {
+            "node": "Return Inquiry Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return Inquiry Response": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4fcbbb48-fd7b-4f83-b855-237355156a6d",
+  "nodeGroups": [],
+  "id": "GAalsPfmH4GlK8nh",
+  "tags": []
+}

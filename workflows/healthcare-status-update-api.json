@@ -1,0 +1,300 @@
+{
+  "name": "Healthcare Inquiry Status API",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "update-inquiry-status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d2c1eaec-67d1-4a5b-9bb1-df5bfbf67fcd",
+      "name": "Receive Status Update",
+      "webhookId": "283ab839-8eed-4c0e-9f2a-20f4af791442"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ed6f260b-e597-4c98-96b9-f97c642cf934",
+              "leftValue": "={{ Number.isSafeInteger($json.body.id) && $json.body.id > 0 && ['received', 'in_progress', 'resolved'].includes($json.body.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "36186b5c-4392-4de8-ae43-403c76095cff",
+      "name": "Validate Update Request"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Q6dcNxIRsxnU2ZfY",
+          "mode": "list",
+          "cachedResultName": "healthcare_inquires",
+          "cachedResultUrl": "/projects/IoHgDZfyn4YiqjuL/datatables/Q6dcNxIRsxnU2ZfY"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.body.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.body.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "patient_name",
+              "displayName": "patient_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "inquiry",
+              "displayName": "inquiry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "response",
+              "displayName": "response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "95ef74d0-a8fd-473c-a827-8a43b8cd9f15",
+      "name": "Update Inquiry Status",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "459339b2-0735-4b00-b05e-281359b3fa95",
+              "leftValue": "={{ $json.id !== undefined && $json.id !== null }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        608,
+        -80
+      ],
+      "id": "879e43f5-535a-4365-b907-f2da956fd5ca",
+      "name": "Verify Record Exists"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        -80
+      ],
+      "id": "ffa2189c-d779-4361-be25-b6098cc10524",
+      "name": "Return Success Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Invalid inquiry ID or status.\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        96
+      ],
+      "id": "e1caab78-9dfa-4c6c-becc-ecc42017e7d4",
+      "name": "Return Invalid Request 400"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Inquiry record not found.\"\n}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        64
+      ],
+      "id": "68efb629-f86f-46db-ae13-1b7dc21c704a",
+      "name": "Return Record Not Found 404"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Status Update": {
+      "main": [
+        [
+          {
+            "node": "Validate Update Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Update Request": {
+      "main": [
+        [
+          {
+            "node": "Update Inquiry Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Invalid Request 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Inquiry Status": {
+      "main": [
+        [
+          {
+            "node": "Verify Record Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Record Exists": {
+      "main": [
+        [
+          {
+            "node": "Return Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Record Not Found 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "48202638-f3cb-4dc9-a4c2-5c3b7db08920",
+  "meta": {
+    "instanceId": "b029458351875753c02b5190e218b327877730caf8e92e60502b0e51d82eec71"
+  },
+  "nodeGroups": [],
+  "id": "NthQFlE6dQNYNgvx",
+  "tags": []
+}
