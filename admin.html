@@ -1,0 +1,659 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthcare Admin Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef4f8;
+    color: #1e293b;
+}
+
+header {
+    background: #176b87;
+    color: white;
+    padding: 25px 35px;
+}
+
+header h1 {
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 0;
+    color: #dbeafe;
+}
+
+.container {
+    max-width: 1500px;
+    margin: auto;
+    padding: 25px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+
+.card h3 {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0 0 12px;
+}
+
+.card h2 {
+    color: #176b87;
+    font-size: 32px;
+    margin: 0;
+}
+
+.panel {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+input, select, button {
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    font-size: 14px;
+}
+
+input {
+    flex: 1;
+    min-width: 180px;
+}
+
+button {
+    background: #176b87;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #10536a;
+}
+
+button:disabled, select:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+}
+
+th {
+    background: #176b87;
+    color: white;
+    white-space: nowrap;
+}
+
+tr:hover {
+    background: #f8fafc;
+}
+
+.status-select {
+    padding: 8px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    min-width: 125px;
+}
+
+.status-select.received {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-select.in_progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-select.resolved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+#message {
+    color: #64748b;
+    margin-bottom: 15px;
+}
+
+#notification {
+    display: none;
+    padding: 12px 16px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+#notification.success {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+}
+
+#notification.error {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Healthcare Admin Dashboard</h1>
+    <p>AI-Powered Inquiry Management System</p>
+</header>
+
+<div class="container">
+
+    <div class="stats">
+
+        <div class="card">
+            <h3>Total Inquiries</h3>
+            <h2 id="total">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Appointments</h3>
+            <h2 id="appointments">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Billing</h3>
+            <h2 id="billing">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>General Information</h3>
+            <h2 id="general">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Medical Inquiries</h3>
+            <h2 id="medical">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Other</h3>
+            <h2 id="other">0</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Patient Inquiry Records</h2>
+
+        <div class="toolbar">
+
+            <input type="text"
+                   id="search"
+                   placeholder="Search patient or inquiry...">
+
+            <select id="categoryFilter">
+                <option value="">All Categories</option>
+                <option>Appointment Booking</option>
+                <option>Billing</option>
+                <option>General Information</option>
+                <option>Medical Inquiry</option>
+                <option>Other</option>
+            </select>
+
+            <button id="refreshButton" onclick="loadData()">
+                Refresh Data
+            </button>
+
+        </div>
+
+        <div id="notification" role="status"
+             aria-live="polite"></div>
+
+        <p id="message" aria-live="polite">
+            Loading inquiries...
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient Name</th>
+                        <th>Inquiry</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Response</th>
+                        <th>Submitted At</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tableBody"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    AI-Powered Healthcare Inquiry Automation |
+    Local demonstration using fictional data only
+</footer>
+
+<script>
+
+const API_URL =
+    "http://localhost:5678/webhook/healthcare-inquiries";
+
+const UPDATE_URL =
+    "http://localhost:5678/webhook/update-inquiry-status";
+
+let inquiries = [];
+let busy = false;
+
+const statusOptions = {
+    received: "Received",
+    in_progress: "In Progress",
+    resolved: "Resolved"
+};
+
+function normalize(value) {
+    return String(value ?? "").trim().toLowerCase();
+}
+
+function showNotification(message, type) {
+
+    const notification =
+        document.getElementById("notification");
+
+    notification.textContent = message;
+    notification.className = type;
+
+}
+
+function setBusy(value) {
+
+    busy = value;
+
+    document.getElementById("refreshButton")
+        .disabled = value;
+
+    document.querySelectorAll(".status-select")
+        .forEach(select => {
+            select.disabled = value;
+        });
+
+}
+
+async function loadData() {
+
+    if (busy) return;
+
+    setBusy(true);
+
+    try {
+        await fetchInquiries();
+    } catch (error) {
+
+        document.getElementById("message").textContent =
+            "Unable to retrieve data. Check whether n8n is running and the dashboard workflow is published.";
+
+    } finally {
+        setBusy(false);
+    }
+
+}
+
+async function fetchInquiries() {
+
+    document.getElementById("message").textContent =
+        "Loading inquiries...";
+
+    const response = await fetch(API_URL, {
+        cache: "no-store"
+    });
+
+    if (!response.ok) {
+        throw new Error("API request failed");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+        throw new Error("Invalid API response");
+    }
+
+    inquiries = data;
+
+    updateStats();
+    displayTable();
+
+}
+
+async function updateStatus(id, newStatus, oldStatus) {
+
+    if (busy) return;
+
+    if (!Number.isSafeInteger(Number(id)) ||
+        Number(id) <= 0 ||
+        !Object.hasOwn(statusOptions, newStatus)) {
+
+        showNotification(
+            "Invalid inquiry ID or status.",
+            "error"
+        );
+
+        displayTable();
+        return;
+
+    }
+
+    if (newStatus === oldStatus) return;
+
+    setBusy(true);
+
+    let updateSucceeded = false;
+
+    try {
+
+        const response = await fetch(UPDATE_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                id: Number(id),
+                status: newStatus
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.success === false) {
+
+            throw new Error(
+                data.message || "Status update failed."
+            );
+
+        }
+
+        updateSucceeded = true;
+
+        const item = inquiries.find(
+            record => Number(record.id) === Number(id)
+        );
+
+        if (item) {
+            item.status = newStatus;
+        }
+
+        displayTable();
+
+        await fetchInquiries();
+
+        showNotification(
+            "Inquiry #" + id +
+            " successfully updated to " +
+            statusOptions[newStatus] + ".",
+            "success"
+        );
+
+    } catch (error) {
+
+        displayTable();
+
+        showNotification(
+            updateSucceeded
+                ? "Status updated, but dashboard refresh failed. Click Refresh Data."
+                : "Unable to confirm status update: " +
+                  error.message + " Refresh Data before retrying.",
+            "error"
+        );
+
+    } finally {
+
+        setBusy(false);
+
+    }
+
+}
+
+function updateStats() {
+
+    document.getElementById("total").textContent =
+        inquiries.length;
+
+    const categories = {
+        appointments: "Appointment Booking",
+        billing: "Billing",
+        general: "General Information",
+        medical: "Medical Inquiry",
+        other: "Other"
+    };
+
+    for (const [id, category] of Object.entries(categories)) {
+
+        document.getElementById(id).textContent =
+            inquiries.filter(item =>
+                normalize(item.category) === normalize(category)
+            ).length;
+
+    }
+
+}
+
+function displayTable() {
+
+    const search = normalize(
+        document.getElementById("search").value
+    );
+
+    const category = normalize(
+        document.getElementById("categoryFilter").value
+    );
+
+    const tableBody =
+        document.getElementById("tableBody");
+
+    tableBody.replaceChildren();
+
+    const filtered = inquiries.filter(item => {
+
+        const searchableText = normalize(
+            [item.patient_name, item.inquiry,
+             item.category, item.status,
+             statusOptions[item.status]].join(" ")
+        );
+
+        const matchesSearch =
+            searchableText.includes(search);
+
+        const matchesCategory =
+            !category ||
+            normalize(item.category) === category;
+
+        return matchesSearch && matchesCategory;
+
+    });
+
+    filtered.sort((a, b) =>
+        Number(b.id) - Number(a.id)
+    );
+
+    filtered.forEach(item => {
+
+        const row = document.createElement("tr");
+
+        const date = new Date(item.createdAt);
+
+        const submittedAt =
+            item.createdAt && !isNaN(date.getTime())
+                ? date.toLocaleString()
+                : "";
+
+        const values = [
+            item.id,
+            item.patient_name,
+            item.inquiry,
+            item.category,
+            item.status,
+            item.response,
+            submittedAt
+        ];
+
+        values.forEach((value, index) => {
+
+            const cell = document.createElement("td");
+
+            if (index === 4) {
+
+                const select =
+                    document.createElement("select");
+
+                const currentStatus = normalize(value);
+
+                select.className =
+                    "status-select " + currentStatus;
+
+                select.disabled = busy;
+
+                select.setAttribute(
+                    "aria-label",
+                    "Status for inquiry " + item.id
+                );
+
+                if (!Object.hasOwn(statusOptions, currentStatus)) {
+
+                    const placeholder =
+                        document.createElement("option");
+
+                    placeholder.value = "";
+                    placeholder.textContent = "Select status";
+                    placeholder.disabled = true;
+
+                    select.appendChild(placeholder);
+
+                }
+
+                for (const [key, label] of
+                     Object.entries(statusOptions)) {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value = key;
+                    option.textContent = label;
+
+                    select.appendChild(option);
+
+                }
+
+                select.value =
+                    Object.hasOwn(statusOptions, currentStatus)
+                        ? currentStatus
+                        : "";
+
+                select.addEventListener("change", function() {
+
+                    updateStatus(
+                        item.id,
+                        this.value,
+                        currentStatus
+                    );
+
+                });
+
+                cell.appendChild(select);
+
+            } else {
+
+                cell.textContent = String(value ?? "");
+
+            }
+
+            row.appendChild(cell);
+
+        });
+
+        tableBody.appendChild(row);
+
+    });
+
+    document.getElementById("message").textContent =
+        "Showing " + filtered.length +
+        " of " + inquiries.length + " inquiries";
+
+}
+
+document.getElementById("search")
+    .addEventListener("input", displayTable);
+
+document.getElementById("categoryFilter")
+    .addEventListener("change", displayTable);
+
+loadData();
+
+</script>
+
+</body>
+</html>
