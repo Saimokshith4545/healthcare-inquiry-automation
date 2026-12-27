@@ -118,6 +118,24 @@ healthcare-automation/
 - Provides consistent acknowledgment responses.
 - Centralizes inquiry tracking.
 - Demonstrates AI integration with low-code workflow automation.
+## Project Screenshots
+
+### 1. Patient Inquiry Interface
+![Patient Interface](screenshots/patient-interface.png)
+
+### 2. AI-Powered Automated Response
+![AI Response](screenshots/ai-response.png)
+
+### 3. Administrative Dashboard
+![Admin Dashboard](screenshots/admin-dashboard.png)
+
+### 4. n8n Workflow Automation
+![Main Workflow](screenshots/n8n-main-workflow.png)
+
+### 5. Database Records
+![Database Records](screenshots/database-records.png)
+
+
 
 ## Future Enhancements
 
